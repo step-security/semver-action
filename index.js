@@ -1,17 +1,17 @@
-const github = require('@actions/github')
-const core = require('@actions/core')
-const _ = require('lodash')
-const cc = require('@conventional-commits/parser')
-const semver = require('semver')
-const axios = require('axios')
-const fs = require('fs')
+import * as github from '@actions/github'
+import * as core from '@actions/core'
+import _ from 'lodash'
+import * as cc from '@conventional-commits/parser'
+import semver from 'semver'
+import axios from 'axios'
+import { existsSync, readFileSync } from 'fs'
 
 async function validateSubscription () {
   const eventPath = process.env.GITHUB_EVENT_PATH
   let repoPrivate
 
-  if (eventPath && fs.existsSync(eventPath)) {
-    const eventData = JSON.parse(fs.readFileSync(eventPath, 'utf8'))
+  if (eventPath && existsSync(eventPath)) {
+    const eventData = JSON.parse(readFileSync(eventPath, 'utf8'))
     repoPrivate = eventData?.repository?.private
   }
 
@@ -35,7 +35,7 @@ async function validateSubscription () {
   const body = { action: action || '' }
   if (serverUrl !== 'https://github.com') body.ghes_server = serverUrl
   try {
-    await axios.default.post(
+     await axios.default.post(
       `https://agent.api.stepsecurity.io/v1/github/${process.env.GITHUB_REPOSITORY}/actions/maintained-actions-subscription`,
       body,
       { timeout: 3000 }
